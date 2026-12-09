@@ -1,0 +1,14 @@
+# Compiled C program (from: gcc hello.c -o hello)
+/hello
+*.exe
+*.o
+
+# Compiled Java bytecode (from: javac Hello.java)
+*.class
+
+# Python bytecode cache
+__pycache__/
+*.pyc
+
+# macOS folder metadata
+.DS_Store

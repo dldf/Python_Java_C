@@ -189,5 +189,91 @@ Once the extensions are installed, the **▶ Run** button in the top-right corne
 1. Change each program to print **10** lines instead of 5.
 2. Change each program to count **down** from 4 to 0.
    (Python hint: `range(4, -1, -1)`. C/Java hint: start at 4, keep going while `num >= 0`, and use `num--`.)
-3. In the C program, delete the `\n`. What happens? Why doesn't Python need it?
-4. In the Python program, remove `str( )` around `num`. What error do you get? Why does Java not have this problem?
+
+---
+
+## Questions
+
+1. In the C program, delete the `\n`. What happens? Why doesn't Python need it?
+2. In the Python program, remove `str( )` around `num`. What error do you get? Why doesn't Java have this problem?
+3. In the C program, replace the `printf` line with these two lines:
+   ```c
+   printf("Hello C! Take " + num);
+   printf("\n");
+   ```
+   Python refuses to add text and a number. Java turns the number into text. What does C do? Run it and see!
+4. Add a line that puts text into `num`, right at the start of each loop body:
+   - Python: `num = "five"`
+   - Java: `num = "five";`
+
+   What happens in each language, and **when** do you find out?
+
+---
+
+## Answers
+
+Questions 2, 3 and 4 are all about **types**. Every value has a type: `5` is an integer, `"five"` is a string (text). Languages differ in two ways:
+
+- **Static vs. dynamic:** *When* are types checked?
+  - **Static** (C, Java): The compiler checks types **before the program runs**. You write the type of every variable (`int num`), and that variable can only ever hold that type.
+  - **Dynamic** (Python): Types are checked **while the program runs**, one line at a time. A variable is just a name; it can hold a number now and a string later.
+- **Strong vs. weak:** *How strict* is the language when you mix types?
+  - **Strong** (Python, Java): Mixing types that don't make sense together is an error.
+  - **Weak** (C): The language will often let it through and do *something*, even if that something isn't what you meant.
+
+| | Static or dynamic? | Strong or weak? |
+|---|---|---|
+| Python | Dynamic | Strong |
+| Java | Static | Strong |
+| C | Static | Weak |
+
+**1. Deleting `\n` in C**
+
+Everything prints on **one line**:
+
+```
+Hello C! Take 0...Hello C! Take 1...Hello C! Take 2...Hello C! Take 3...Hello C! Take 4...
+```
+
+(On a Mac you may also see a `%` at the end. That's the terminal pointing out that the output didn't end with a new line.)
+
+`printf` prints *exactly* what you give it and nothing more. `\n` is the "newline" character, and in C you have to add it yourself. Python's `print` adds a newline for you automatically. (Java gives you both: `System.out.println` adds one, and `System.out.print` doesn't.)
+
+**2. Removing `str( )` in Python**
+
+```
+TypeError: can only concatenate str (not "int") to str
+```
+
+Python is **strongly typed**: it won't guess whether you meant to add numbers or join text, so you must convert the number yourself with `str(num)`.
+
+Notice that this is a *runtime* error. Python only discovers the problem when it reaches that line, because it's **dynamically typed**.
+
+Java is also strongly typed, but it has one specific rule: **if either side of `+` is a String, the other side is turned into text.** So `"Take " + num` is allowed and well-defined. That's a rule of the language, not Java being loose. Try `int x = "5";` in Java and you'll get an error.
+
+**3. `"Hello C! Take " + num` in C**
+
+It compiles (with warnings), runs, and prints this:
+
+```
+Hello C! Take 
+ello C! Take 
+llo C! Take 
+lo C! Take 
+o C! Take 
+```
+
+Each time through the loop, the text loses one more letter from the front! In C, a string is really a **memory address**: the location where its first character is stored. Adding a number to an address moves that many characters forward. So `+ 1` starts printing at the `e`, `+ 2` starts at the first `l`, and so on.
+
+This is **weak typing**: C let you "add" text and a number, and did something you almost certainly didn't want, with no error at all. The compiler printed warnings, but warnings don't stop the program from being built. Always read your warnings!
+
+**4. Putting `"five"` into `num`**
+
+- **Java won't compile it:**
+  ```
+  Hello.java:8: error: incompatible types: String cannot be converted to int
+  ```
+  `num` was declared as an `int`, so it can never hold a String. Java is **statically typed**, so this is caught by `javac`, *before the program ever runs*. (Recent C compilers reject this too, with a harder-to-read error. Older ones only gave a warning and built the program anyway: weak typing again.)
+- **Python runs it happily**, and prints `Hello Python! Take five...` five times. `num` was a number and now it's a string, and Python is fine with that because it's **dynamically typed**. The loop still runs 5 times because `range(5)` hands out the next number at the start of each pass, no matter what you did to `num`.
+
+**Which is better?** Neither; it's a trade-off. Static typing catches many mistakes before you run anything, and the types document your code (`int num` tells you what `num` is). Dynamic typing means less to write and more flexibility, which is part of why Python is quick to learn and pleasant for short programs. Large projects often lean toward static types, which is why Python added optional **type hints** (`num: int = 0`) that tools can check for you.
